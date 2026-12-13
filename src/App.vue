@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted, onBeforeUnmount, provide, nextTick } from "vue";
+import { ref, onMounted, onBeforeUnmount, provide, nextTick, watch } from "vue";
 import DraggableResizableVue from "vue-draggable-resizable";
 import MainWindow from "./components/HtmlBase/mainwindow.vue";
 import Description from "./components/HtmlBase/description.vue";
@@ -17,6 +17,41 @@ const { clearAutoSave } = usePresetDB();
 
 import Flag from "./components/HtmlBase/Flag.vue";
 import AltLeader from "./components/HtmlBase/AltLeader.vue";
+
+// ============================================================
+//  ✅ 智能移动旗帜框逻辑 (重新加回)
+// ============================================================
+const initialPositions = {
+  main: { x: 0, y: 0 }, description: { x: 10, y: 250 }, news: { x: -37, y: 189 },
+  superevent: { x: 300, y: 240 }, event: { x: 150, y: 10 }, altLeader: { x: 540, y: 0 },
+};
+const flagOriginalX = 740;
+let hasMovedAnyComponent = false;
+
+watch(
+  () => [
+    state.windows.main.x, state.windows.main.y, state.windows.description.x, state.windows.description.y,
+    state.windows.news.x, state.windows.news.y, state.windows.superevent.x, state.windows.superevent.y,
+    state.windows.event.x, state.windows.event.y, state.windows.altLeader.x, state.windows.altLeader.y,
+  ],
+  (newVals) => {
+    const keys = ["main", "description", "news", "superevent", "event", "altLeader"];
+    keys.forEach((key, index) => {
+      if (newVals[index * 2] !== initialPositions[key].x || newVals[index * 2 + 1] !== initialPositions[key].y) {
+        hasMovedAnyComponent = true;
+      }
+    });
+  },
+  { deep: true }
+);
+
+watch(
+  () => state.windows.altLeader.visible,
+  (isVisible) => {
+    if (!hasMovedAnyComponent && !isVisible) state.windows.flag.x = flagOriginalX - 120;
+    else if (!hasMovedAnyComponent && isVisible) state.windows.flag.x = flagOriginalX;
+  }
+);
 
 // ============================================================
 //  ✅ 智能侧边栏呼出逻辑 & 放大检测
@@ -223,10 +258,8 @@ const handleShow = () => { new Howl({ src: ["/sfx/click_window_open.wav"], volum
       @update:pic="updatePicture" 
     />
 
-    <!-- 👇 侧边栏遮罩层 -->
     <div v-if="sidebarVisible && !isZoomed" @click="closeSidebar" style="position: fixed; inset: 0; z-index: 99998; background: rgba(0,0,0,0.4);"></div>
 
-    <!-- 👇 完整的侧边栏容器 -->
     <Transition name="sidebar-slide">
       <div 
         v-if="sidebarVisible && !isZoomed"
@@ -300,7 +333,6 @@ const handleShow = () => { new Howl({ src: ["/sfx/click_window_open.wav"], volum
       </div>
     </Transition>
 
-    <!-- 👇 完整版：操作逻辑公告弹窗 -->
     <Transition name="window-fade">
       <div v-if="showAnnouncement" style="position: fixed; inset: 0; z-index: 999999; background: rgba(0,0,0,0.7); display: flex; justify-content: center; align-items: center; backdrop-filter: blur(4px);">
         <div style="background: #111; border: 2px solid #7caaaa; border-radius: 8px; width: 90%; max-width: 500px; padding: 25px; box-shadow: 0 10px 30px rgba(0,0,0,0.8); font-family: 'FZRuiZHJW', 'Aldrich', sans-serif; color: #e0e0e0;">
