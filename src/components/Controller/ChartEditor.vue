@@ -22,9 +22,7 @@
               class="color-picker" />
           </div>
           <div class="label-container">
-            <span v-if="!item.editing" class="label-text">{{
-              item.label
-              }}</span>
+            <span v-if="!item.editing" class="label-text">{{ item.label }}</span>
             <InputText v-else v-model="item.label" @keyup.enter="saveEdit(index)" />
           </div>
           <div class="data-container">
@@ -42,13 +40,22 @@
         </div>
       </template>
     </draggable>
+
+    <!-- 👇 新增：移植过来的 TNO 色卡参考图 👇 -->
+    <div class="color-wheel-wrapper">
+      <div class="wheel-title">TNO 意识形态色卡参考</div>
+      <div class="color-wheel-scroll">
+        <img src="/template/tno_color_wheel.png" alt="TNO色卡" />
+      </div>
+    </div>
+    <!-- 👆 新增结束 👆 -->
+
     <Button label="添加颜色" icon="pi pi-plus" @click="addColor" class="add-color-button" />
   </div>
 </template>
 
 <script setup>
 import { ref, watch } from "vue";
-import Dialog from "primevue/dialog";
 import Button from "primevue/button";
 import InputNumber from "primevue/inputnumber";
 import InputText from "primevue/inputtext";
@@ -109,7 +116,9 @@ const updateChart = () => {
 };
 
 const updateChartWithRotation = (event) => {
-  rotation.value = event.value % 360;
+  const val = typeof event === 'number' ? event : (event && event.value !== undefined ? event.value : rotation.value);
+  rotation.value = val % 360;
+  if (rotation.value < 0) rotation.value += 360;
   updateChart();
 };
 
@@ -180,9 +189,7 @@ const removeColor = (index) => {
   border: 1px solid var(--surface-border);
   border-radius: 6px;
   margin-bottom: 0.5rem;
-  transition:
-    background-color 0.2s,
-    border-color 0.2s;
+  transition: background-color 0.2s, border-color 0.2s;
 }
 
 .drag-item:hover {
@@ -222,14 +229,8 @@ const removeColor = (index) => {
   cursor: pointer;
 }
 
-.color-picker::-webkit-color-swatch-wrapper {
-  padding: 0;
-}
-
-.color-picker::-webkit-color-swatch {
-  border: none;
-  border-radius: 4px;
-}
+.color-picker::-webkit-color-swatch-wrapper { padding: 0; }
+.color-picker::-webkit-color-swatch { border: none; border-radius: 4px; }
 
 .label-container {
   display: flex;
@@ -259,25 +260,37 @@ const removeColor = (index) => {
   margin-left: auto;
 }
 
-:deep(.p-button.p-button-text) {
-  padding: 0.5rem;
-}
+:deep(.p-button.p-button-text) { padding: 0.5rem; }
+:deep(.p-button.p-button-text:enabled:hover) { background: rgba(var(--primary-color-rgb), 0.94); }
+:deep(.p-inputtext) { width: 100%; min-width: 60px; max-width: 200px; }
+:deep(.p-inputnumber .p-inputtext) { width: 100%; }
 
-:deep(.p-button.p-button-text:enabled:hover) {
-  background: rgba(var(--primary-color-rgb), 0.94);
+/* 👇 新增：色卡内嵌样式（完美融入原生主题） 👇 */
+.color-wheel-wrapper {
+  background: var(--surface-section);
+  border: 1px solid var(--surface-border);
+  border-radius: 6px;
+  padding: 10px;
+  margin-top: 0.5rem;
 }
-
-:deep(.p-inputtext) {
+.wheel-title {
+  font-size: 12px;
+  color: var(--text-color-secondary);
+  margin-bottom: 8px;
+  font-weight: bold;
+}
+.color-wheel-scroll {
+  max-height: 150px;
+  overflow-y: auto;
+  overflow-x: auto;
+  border: 1px solid var(--surface-border);
+  border-radius: 4px;
+  background: var(--surface-ground);
+}
+.color-wheel-scroll img {
+  min-width: 600px; /* 保证图片有足够尺寸看清颜色 */
   width: 100%;
-  min-width: 60px;
-  max-width: 200px;
+  display: block;
 }
-
-:deep(.p-inputnumber .p-inputtext) {
-  width: 100%;
-}
-
-:deep(.p-dialog-content) {
-  padding: 1.5rem;
-}
+/* 👆 新增结束 👆 */
 </style>

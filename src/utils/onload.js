@@ -1,4 +1,3 @@
-import { Edittext } from "./utilities.js";
 import { GetData, SetData } from "./utilities.js";
 import { useAutosaveDB } from "@/composables/useAutosaveDB.js";
 
@@ -9,15 +8,8 @@ export function saveData() {
 }
 
 export async function initApp() {
-  Array.from(document.getElementsByClassName("text")).forEach(
-    (element) => {
-      element.addEventListener("click", (event) => {
-        Edittext(element);
-        event.stopPropagation();
-      });
-    }
-  );
-
+  // ✅ 移除了针对 .text 的 Edittext 点击监听，现在全部交由侧边栏接管
+  
   const savedData = await getAutoSave();
   if (savedData) {
     SetData(savedData.data);

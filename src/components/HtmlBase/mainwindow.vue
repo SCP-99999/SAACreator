@@ -1,23 +1,15 @@
 <script setup>
-import { inject, ref } from "vue";
+import { ref, inject } from "vue";
 import Pie from "./piechart.vue";
 import ChartEditor from "../Controller/ChartEditor.vue";
 import { state } from "@/utils/state.js";
 import { Howl } from 'howler';
 
 const editorVisible = ref(false);
+const openSidebarTo = inject('openSidebarTo', () => {});
 
-const textLinesTop = inject('textLinesTop');
-const textLines = inject('textLines');
-const focusText = inject('focusText');
-
-const handleClose = () => {
-  new Howl({ src: ["/sfx/click_window_close.wav"], volume: 1 }).play();
-};
-
-const handleShow = () => {
-  new Howl({ src: ["/sfx/click_window_open.wav"], volume: 1 }).play();
-};
+const handleClose = () => { new Howl({ src: ["/sfx/click_window_close.wav"], volume: 1 }).play(); };
+const handleShow = () => { new Howl({ src: ["/sfx/click_window_open.wav"], volume: 1 }).play(); };
 </script>
 
 <template>
@@ -29,9 +21,7 @@ const handleShow = () => {
       
       <div style="position: absolute; top: 13px; left: 15px; height: 64px; width: 103px; z-index: 0;">
         <img id="flag-overlay" src="/template/flag_overlay.png" data-modifiable="true" data-type="flag" data-resizable="false" data-target-id="master-flag" :style="{ position: 'absolute', top: '0', left: '0', height: 'inherit', width: 'inherit', scale: 1.3, zIndex: 2 }" />
-        <img id="master-flag" class="pic" 
-             :src="state.flagImageSrc"
-             style="position: absolute; top: 0; left: 0; height: inherit; width: inherit; object-fit: cover;" />
+        <img id="master-flag" class="pic" :src="state.flagImageSrc" style="position: absolute; top: 0; left: 0; height: inherit; width: inherit; object-fit: cover;" />
       </div>
       
       <div style="position: absolute; top: 77px; left: 6px; height: 156px; width: 120px; z-index: 1;">
@@ -52,7 +42,6 @@ const handleShow = () => {
       <div style="position: absolute; top: 39px; left: 483px; z-index: 3; display: flex; justify-content: center; align-items: center;">
         <img id="factionpic" class="pic" src="/preset/Leader-Einheitspakt.png" data-modifiable="true" data-type="faction" data-resizable="true" data-initial-scale="0.8" :style="{ position: 'absolute', scale: 0.8 }" data-target-id="factionpic" />
       </div>
-      
       <div style="position: absolute; top: 195px; left: 178px; z-index: 5; display: flex; justify-content: center; align-items: center;">
         <img id="focuspic" class="pic" src="/preset/goal_unknown.png" data-modifiable="true" data-type="focus" data-resizable="true" data-initial-scale="0.9" :style="{ position: 'absolute', scale: 0.9 }" data-target-id="focuspic" />
       </div>
@@ -61,76 +50,49 @@ const handleShow = () => {
       <div style="position: absolute; top: 64.4px; left: 128.5px; width: 100px; height: 100px; z-index: 1; pointer-events: none;">
         <Pie class="piechart" style="position: absolute; top: 4px; left: 0px; width: 100px; height: 100px; background: none; scale: 0.6; zIndex: 1;" v-model="state.chartData" />
       </div>
-
-      <img 
-        id="piechartcenter" 
-        class="pic" 
-        v-show="state.pieChartCenterImage"
-        :src="state.pieChartCenterImage"
-        data-modifiable="true"
-        data-type="piechartcenter" 
-        data-resizable="true"
-        data-initial-scale="0.6"
-        :style="{ 
-          position: 'absolute', top: '68.5px', left: '129px', width: '100px', height: '100px', scale: 0.6, zIndex: 1, objectFit: 'contain', pointerEvents: 'auto', cursor: 'pointer'
-        }" 
-        data-target-id="piechartcenter" 
-      />
-      
-      <div 
-        v-show="!state.pieChartCenterImage"
-        style="position: absolute; top: 64.4px; left: 129.6px; width: 100px; height: 100px; z-index: 2;"
-        data-modifiable="true"
-        data-type="piechartcenter" 
-        data-resizable="true"
-        data-target-id="piechartcenter"
-      ></div>
-
-      <div 
-        style="position: absolute; top: 64.4px; left: 129.6px; width: 100px; height: 100px; z-index: 8; display: flex; justify-content: center; align-items: center;"
-        @click.stop="editorVisible = true"
-      >
+      <img id="piechartcenter" class="pic" v-show="state.pieChartCenterImage" :src="state.pieChartCenterImage" data-modifiable="true" data-type="piechartcenter" data-resizable="true" data-initial-scale="0.6" :style="{ position: 'absolute', top: '68.5px', left: '129px', width: '100px', height: '100px', scale: 0.6, zIndex: 1, objectFit: 'contain', pointerEvents: 'auto', cursor: 'pointer' }" data-target-id="piechartcenter" />
+      <div v-show="!state.pieChartCenterImage" style="position: absolute; top: 64.4px; left: 129.6px; width: 100px; height: 100px; z-index: 2;" data-modifiable="true" data-type="piechartcenter" data-resizable="true" data-target-id="piechartcenter"></div>
+      <div style="position: absolute; top: 64.4px; left: 129.6px; width: 100px; height: 100px; z-index: 8; display: flex; justify-content: center; align-items: center;" @click.stop="editorVisible = true">
         <img src="/template/pol_piechart_overlay_63x63.png" style="width: 63px; height: 63px; scale: 1.0; pointer-events: none;" />
       </div>
 
-      <!-- 文字区 -->
-      <div style="z-index: 3; position: absolute; left: 215px; top: 22px; font-family: Bombard, FZWH; font-size: 14px;">
+      <!-- 👇 文字区 1：给包裹国名、阵营、名字的 div 加上 @click.stop -->
+      <div style="z-index: 3; position: absolute; left: 215px; top: 22px; font-family: Bombard, FZWH; font-size: 14px; cursor: pointer;" @click.stop="openSidebarTo('leader')">
         <div style="position: relative; width: max-content; height: 20px;">
-          <p id="country" class="text" style="position: relative; top: -8px; left: 0; width: max-content; color: #ffffff; margin: 0; z-index: 2; pointer-events: none; paint-order: stroke; -webkit-text-stroke: 3px #000000; text-stroke: 3px #000000;" v-html="textLinesTop[0]"></p>
+          <p id="country" class="text" style="position: relative; top: -8px; left: 0; width: max-content; color: #ffffff; margin: 0; z-index: 2; pointer-events: none; paint-order: stroke; -webkit-text-stroke: 3px #000000; text-stroke: 3px #000000;" v-html="state.textLinesTop[0]"></p>
         </div>
         <div style="position: relative; width: max-content; height: 20px;">
-          <p id="factiontext" class="text" style="position: relative; top: -10px; left: 0; width: max-content; color: #ffffff; margin: 0; z-index: 2; pointer-events: none; paint-order: stroke; -webkit-text-stroke: 3px #000000; text-stroke: 3px #000000;" v-html="textLinesTop[1]"></p>
+          <p id="factiontext" class="text" style="position: relative; top: -10px; left: 0; width: max-content; color: #ffffff; margin: 0; z-index: 2; pointer-events: none; paint-order: stroke; -webkit-text-stroke: 3px #000000; text-stroke: 3px #000000;" v-html="state.textLinesTop[1]"></p>
         </div>
         <div style="position: relative; width: max-content; height: 20px;">
-          <p id="leader" class="text" style="position: relative; top: -12px; left: 0; width: max-content; color: #ffffff; margin: 0; z-index: 2; pointer-events: none; paint-order: stroke; -webkit-text-stroke: 3px #000000; text-stroke: 3px #000000;" v-html="textLinesTop[2]"></p>
+          <p id="leader" class="text" style="position: relative; top: -12px; left: 0; width: max-content; color: #ffffff; margin: 0; z-index: 2; pointer-events: none; paint-order: stroke; -webkit-text-stroke: 3px #000000; text-stroke: 3px #000000;" v-html="state.textLinesTop[2]"></p>
         </div>
       </div>
 
-      <div style="position: absolute; top: 91px; left: 239px; font-family: Aldrich, FZRui; font-size: 17px; z-index: 3; vertical-align: middle;">
+      <!-- 👇 文字区 2：给包裹政党、意识形态、选举的 div 加上 @click.stop -->
+      <div style="position: absolute; top: 91px; left: 239px; font-family: Aldrich, FZRui; font-size: 17px; z-index: 3; vertical-align: middle; cursor: pointer;" @click.stop="openSidebarTo('party')">
         <div style="position: relative; display: inline-block;">
           <div style="position: relative; width: max-content; height: 24px;">
-            <p id="party" class="text" style="position: relative; top: 2px; left: 0; width: max-content; color: #c6c6c8; margin: 0; z-index: 2; pointer-events: none; paint-order: stroke; -webkit-text-stroke: 3px #000000; text-stroke: 3px #000000;" v-html="textLines[0]"></p>
+            <p id="party" class="text" style="position: relative; top: 2px; left: 0; width: max-content; color: #c6c6c8; margin: 0; z-index: 2; pointer-events: none; paint-order: stroke; -webkit-text-stroke: 3px #000000; text-stroke: 3px #000000;" v-html="state.textLines[0]"></p>
           </div>
           <div style="position: relative; width: max-content; height: 24px;">
-            <p id="ideologytext" class="text" style="position: relative; top: 0; left: 0; width: max-content; color: #c6c6c8; margin: 0; z-index: 2; pointer-events: none; paint-order: stroke; -webkit-text-stroke: 3px #000000; text-stroke: 3px #000000;" v-html="textLines[1]"></p>
+            <p id="ideologytext" class="text" style="position: relative; top: 0; left: 0; width: max-content; color: #c6c6c8; margin: 0; z-index: 2; pointer-events: none; paint-order: stroke; -webkit-text-stroke: 3px #000000; text-stroke: 3px #000000;" v-html="state.textLines[1]"></p>
           </div>
           <div style="position: relative; width: max-content; height: 24px;">
-            <p id="election" class="text" style="position: relative; top: -2px; left: 0; width: max-content; color: #c6c6c8; margin: 0; z-index: 2; pointer-events: none; paint-order: stroke; -webkit-text-stroke: 3px #000000; text-stroke: 3px #000000;" v-html="textLines[2]"></p>
+            <p id="election" class="text" style="position: relative; top: -2px; left: 0; width: max-content; color: #c6c6c8; margin: 0; z-index: 2; pointer-events: none; paint-order: stroke; -webkit-text-stroke: 3px #000000; text-stroke: 3px #000000;" v-html="state.textLines[2]"></p>
           </div>
         </div>
         
         <div style="position: absolute; width: 260px; display: flex; left: 0; top: 98px; justify-content: center; align-items: center;">
           <div style="position: relative; width: max-content;">
-            <p id="focustext" class="text" style="position: relative; top: 0; left: 0; width: max-content; color: #c6c6c8; text-align: center; margin: 0; z-index: 2; pointer-events: none; paint-order: stroke; -webkit-text-stroke: 3px #000000; text-stroke: 3px #000000;" v-html="focusText"></p>
+            <p id="focustext" class="text" style="position: relative; top: 0; left: 0; width: max-content; color: #c6c6c8; text-align: center; margin: 0; z-index: 2; pointer-events: none; paint-order: stroke; -webkit-text-stroke: 3px #000000; text-stroke: 3px #000000;" v-html="state.focusText"></p>
           </div>
         </div>
       </div>
     </div>
   </div>
   
-  <Dialog v-model:visible="editorVisible" header="饼图编辑"
-    :style="{ width: '600px', fontFamily: 'Aldrich, FZRui', opacity: 0.9 }"
-    @hide="handleClose" @show="handleShow">
+  <Dialog v-model:visible="editorVisible" header="饼图编辑" :style="{ width: '600px', fontFamily: 'Aldrich, FZRui', opacity: 0.9 }" @hide="handleClose" @show="handleShow">
     <ChartEditor v-model="state.chartData" />
   </Dialog>
 </template>
