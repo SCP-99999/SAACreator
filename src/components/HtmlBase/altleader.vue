@@ -1,14 +1,14 @@
 <script setup>
 import { inject } from "vue";
-import { state } from "@/utils/state.js";
+import { state } from "@/utils/state.js"; // 👈 直接引入 state
 import { Howl } from "howler";
 
 const props = defineProps({
   draggable: Boolean
 });
 
-const altLeaderTitle = inject('altLeaderTitle');
-const altLeaderName = inject('altLeaderName');
+// ✅ 获取呼出侧边栏的方法
+const openSidebarTo = inject('openSidebarTo', () => {});
 
 const playClickSound = () => {
   new Howl({
@@ -52,11 +52,12 @@ const handlePicClick = (event) => {
       />
 
       <div style="position: absolute; top: 5%; left: 0; width: 100%; text-align: center; z-index: 2;">
-        <p style="
+        <!-- 👇 核心修复 1：改为 state.altLeaderTitle，并加上 @click.stop 呼出侧边栏 -->
+        <p @click.stop="openSidebarTo('altLeader')" style="
             position: relative; top: 0; left: 0; width: 100%; text-align: center;
             color: #ffffff; font-family: Bombard, FZWH; font-size: 16px; margin: 0;
-            pointer-events: none; paint-order: stroke; -webkit-text-stroke: 3px #000000; text-stroke: 3px #000000;
-          " v-html="altLeaderTitle">
+            pointer-events: auto; paint-order: stroke; -webkit-text-stroke: 3px #000000; text-stroke: 3px #000000;
+          " v-html="state.altLeaderTitle">
         </p>
       </div>
 
@@ -80,11 +81,12 @@ const handlePicClick = (event) => {
       </div>
 
       <div style="position: absolute; bottom: 8%; left: 0; width: 100%; text-align: center; z-index: 2;">
-        <p style="
+        <!-- 👇 核心修复 2：改为 state.altLeaderName，并加上 @click.stop -->
+        <p @click.stop="openSidebarTo('altLeader')" style="
             position: relative; top: 0; left: 0; width: 100%; text-align: center;
             color: #ffffff; font-family: Bombard, FZWH; font-size: 16px; margin: 0;
-            pointer-events: none; paint-order: stroke; -webkit-text-stroke: 3px #000000; text-stroke: 3px #000000;
-          " v-html="altLeaderName">
+            pointer-events: auto; paint-order: stroke; -webkit-text-stroke: 3px #000000; text-stroke: 3px #000000;
+          " v-html="state.altLeaderName">
         </p>
       </div>
 
@@ -92,7 +94,7 @@ const handlePicClick = (event) => {
            class="drag-handle-area"
            style="
              position: absolute; bottom: 0px; left: 0px; width: 30px; height: 30px;
-             cursor: grab; z-index: 10; border-radius: 4px; display: flex; justify-content: center;
+             z-index: 10; border-radius: 4px; display: flex; justify-content: center;
              align-items: center; font-size: 16px; color: #fff; transition: background 0.2s, opacity 0.2s;
            ">
       </div>
